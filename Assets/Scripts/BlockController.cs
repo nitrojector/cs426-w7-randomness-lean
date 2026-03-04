@@ -6,6 +6,8 @@ public class BlockController : MonoBehaviour
     private float currentHeight;
     public float lerpSpeed = 5f;
 
+    public bool Inert { get; set; } = false;
+
     public enum BlockType { Normal, Player, Start, Goal }
     public BlockType currentType = BlockType.Normal;
 
@@ -25,6 +27,7 @@ public class BlockController : MonoBehaviour
 
     public void SetTargetHeight(float height)
     {
+        if (Inert) return; // Don't allow height changes if inert
         targetHeight = height;
         UpdateColor();
     }
@@ -57,15 +60,25 @@ public class BlockController : MonoBehaviour
         if (rend == null) return;
 
         // Visual priority hierarchy
+
+        Color targetColor;
+        
         if (currentType == BlockType.Player)
-            rend.material.color = mapManager.playerColor;
+            targetColor = mapManager.playerColor;
         else if (currentType == BlockType.Start)
-            rend.material.color = mapManager.startColor;
+            targetColor = mapManager.startColor;
         else if (currentType == BlockType.Goal)
-            rend.material.color = mapManager.goalColor;
+            targetColor = mapManager.goalColor;
         else if (targetHeight >= mapManager.seaLevel)
-            rend.material.color = mapManager.landColor;
+            targetColor = mapManager.landColor;
         else
-            rend.material.color = mapManager.seaColor;
+            targetColor = mapManager.seaColor;
+
+        if (Inert)
+        {
+            targetColor = Color.Lerp(targetColor, Color.gray, 0.5f);
+        }
+
+        rend.material.color = targetColor;
     }
 }

@@ -121,7 +121,7 @@ public class GameController : MonoBehaviour
             }
         }
 
-        mapManager.RegenerateWithMask(mask, mapManager.playerPos);
+        mapManager.RegenerateWithMask(mask);
     }
 
     private void HandleGoalReached()

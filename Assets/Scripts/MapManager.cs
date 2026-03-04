@@ -82,7 +82,10 @@ public class MapManager : MonoBehaviour
     }
 
     // --- REQUIREMENT 1: Masked Regeneration ---
-    public void RegenerateWithMask(bool[,] mask, Vector2Int center = default) 
+
+    public void RegenerateWithMask(bool[,] mask) => RegenerateWithMask(mask, playerPos);
+    
+    public void RegenerateWithMask(bool[,] mask, Vector2Int center) 
     {
         int maskSize = mask.GetLength(0);
         int halfMask = maskSize / 2;
