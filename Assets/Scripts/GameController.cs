@@ -1,4 +1,5 @@
 using System;
+using DefaultNamespace;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements; // Required for the new Input System
@@ -22,6 +23,8 @@ public class GameController : MonoBehaviour
 
     private Label scoreTimeDisplay;
     private Label endDisplay;
+
+    private bool endReached = false;
 
     void Awake()
     {
@@ -72,6 +75,11 @@ public class GameController : MonoBehaviour
         if (end)
         {
             timeLeft = 0.0f;
+            if (!endReached)
+            {
+                SoundManager.Instance.PlaySFX(SoundManager.SFX.GameConclude);
+                endReached = true;
+            }
         }
         
         if (quitAction.triggered)
@@ -96,6 +104,7 @@ public class GameController : MonoBehaviour
 
         score = 0;
         timeLeft = InitialTime;
+        endReached = false;
         SetEndDisplay(false);
     }
 
@@ -125,7 +134,7 @@ public class GameController : MonoBehaviour
         
         // Ignore key releases
         if (moveInput == Vector2.zero) return;
-
+        
         // Get the camera's orientation
         Transform camTransform = Camera.main.transform;
         Vector3 camForward = camTransform.forward;
@@ -154,6 +163,10 @@ public class GameController : MonoBehaviour
             // Moving primarily along the Z axis
             dz = worldMoveDir.z > 0 ? 1 : -1;
         }
+        
+        if (dx == 0 && dz == 0) return; // No movement detected
+        
+        SoundManager.Instance.PlaySFX(SoundManager.SFX.Move);
 
         int newX = mapManager.playerPos.x + dx;
         int newZ = mapManager.playerPos.y + dz;
@@ -167,14 +180,17 @@ public class GameController : MonoBehaviour
     private void OnRegeneratePerformed(InputAction.CallbackContext context)
     {
         if (mapManager == null || mapManager.blocks == null || mapManager.currentGenerationMask == null) return;
+        
+        if (timeLeft <= 0.0) return;
 
         mapManager.RegenerateWithMask(mapManager.currentGenerationMask, mapManager.playerPos);
     }
     
     private void HandleGoalReached()
     {
+        SoundManager.Instance.PlaySFX(SoundManager.SFX.NewMap);
         LevelManager.Instance.LoadRandomLevel();
-        timeLeft = Mathf.Min(timeLeft + 5.0f, InitialTime);
+        timeLeft = Mathf.Min(timeLeft + 3.0f, InitialTime);
         score += 1;
     }
 

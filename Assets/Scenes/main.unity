@@ -131,6 +131,7 @@ GameObject:
   - component: {fileID: 20481380}
   - component: {fileID: 20481379}
   - component: {fileID: 20481382}
+  - component: {fileID: 20481383}
   m_Layer: 0
   m_Name: Manager
   m_TagString: Untagged
@@ -152,7 +153,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameController
   mapManager: {fileID: 20481380}
   uiDocument: {fileID: 504023185}
-  timeLeft: 60
 --- !u!114 &20481380
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -208,6 +208,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
   mapManager: {fileID: 20481380}
+--- !u!114 &20481383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 20481378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29b93b4c56d8447fa578ab9170453238, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DefaultNamespace.SoundManager
+  gameConcludeClip: {fileID: 8300000, guid: e336e101560ce144183e3823fe956bf1, type: 3}
+  newMapClip: {fileID: 8300000, guid: 25f38a5d3d615d8479854da56ffd15e1, type: 3}
+  moveClip: {fileID: 8300000, guid: c839725984b5f3244bade70f2d1b83ab, type: 3}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -715,6 +730,6 @@ SceneRoots:
   - {fileID: 330585546}
   - {fileID: 410087041}
   - {fileID: 832575519}
-  - {fileID: 20481381}
   - {fileID: 1348457404}
   - {fileID: 504023186}
+  - {fileID: 20481381}
