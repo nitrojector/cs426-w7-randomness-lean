@@ -78,7 +78,7 @@ public class CameraController : MonoBehaviour
         currentYaw = Mathf.LerpAngle(currentYaw, targetYaw, t);
         currentPitch = Mathf.LerpAngle(currentPitch, targetPitch, t);
 
-        Vector3 targetCenter = Vector3.zero;
+        Vector3 targetCenter = Vector3.up * 5.0f;
 
         // Calculate position on the sphere using spherical coordinates
         Quaternion rotation = Quaternion.Euler(currentPitch, currentYaw, 0);

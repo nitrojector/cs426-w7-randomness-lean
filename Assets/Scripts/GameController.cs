@@ -1,21 +1,43 @@
+using System;
 using UnityEngine;
-using UnityEngine.InputSystem; // Required for the new Input System
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements; // Required for the new Input System
 
 public class GameController : MonoBehaviour
 {
     public MapManager mapManager;
+    
+    public UIDocument uiDocument;
 
     // Code-defined Input Actions (no Editor setup required!)
     private InputAction moveAction;
     private InputAction regenerateAction;
+    private InputAction quitAction;
+    private InputAction resetAction;
+    
+    public const float InitialTime = 30f;
+    
+    private int score = 0;
+    private float timeLeft = InitialTime;
+
+    private Label scoreTimeDisplay;
+    private Label endDisplay;
 
     void Awake()
     {
-        // Define Movement as a 2D Vector composite (WASD)
         moveAction = InputSystem.actions.FindAction("Move");
-
-        // Define Regenerate as a discrete button press (Space)
         regenerateAction = InputSystem.actions.FindAction("Jump");
+        quitAction = InputSystem.actions.FindAction("Quit");
+        resetAction = InputSystem.actions.FindAction("Reset");
+
+        if (uiDocument != null)
+        {
+            scoreTimeDisplay = uiDocument.rootVisualElement.Q<Label>("timer");
+            endDisplay = uiDocument.rootVisualElement.Q<Label>("end");
+
+            scoreTimeDisplay.style.display = DisplayStyle.Flex;
+            endDisplay.style.display = DisplayStyle.None;
+        }
 
         // Subscribe to the 'performed' events
         moveAction.performed += OnMovePerformed;
@@ -42,6 +64,41 @@ public class GameController : MonoBehaviour
         
     }
 
+    private void Update()
+    {
+        timeLeft -= Time.deltaTime;
+        bool end = timeLeft <= 0.0;
+        SetEndDisplay(end);
+        if (end)
+        {
+            timeLeft = 0.0f;
+        }
+        
+        if (quitAction.triggered)
+        {
+            Application.Quit();
+        }
+
+        if (resetAction.triggered)
+        {
+            ResetGame();
+        }
+        
+        SetTimeScore(timeLeft, score);
+    }
+
+    private void ResetGame()
+    {
+        if (LevelManager.Instance != null)
+        {
+            LevelManager.Instance.LoadRandomLevel();
+        }
+
+        score = 0;
+        timeLeft = InitialTime;
+        SetEndDisplay(false);
+    }
+
     // private void SetupGame()
     // {
     //
@@ -60,6 +117,8 @@ public class GameController : MonoBehaviour
 
     private void OnMovePerformed(InputAction.CallbackContext context)
     {
+        if (timeLeft <= 0.0) return;
+        
         if (mapManager == null || mapManager.blocks == null) return;
 
         Vector2 moveInput = context.ReadValue<Vector2>();
@@ -114,7 +173,21 @@ public class GameController : MonoBehaviour
     
     private void HandleGoalReached()
     {
-        Debug.Log("Event Triggered: Congratulations! You've reached the goal!");
+        LevelManager.Instance.LoadRandomLevel();
+        timeLeft = Mathf.Min(timeLeft + 5.0f, InitialTime);
+        score += 1;
+    }
+
+    private void SetTimeScore(float time, int score)
+    {
+        scoreTimeDisplay.text = $"{time:F2} | {score}";
+    }
+
+    private void SetEndDisplay(bool end)
+    {
+        scoreTimeDisplay.style.display = !end ? DisplayStyle.Flex : DisplayStyle.None;
+        endDisplay.style.display = end ? DisplayStyle.Flex : DisplayStyle.None;
+        if (end) endDisplay.text = $"GG, you won\n{score}\nChickens";
     }
 
     private void OnDestroy()
