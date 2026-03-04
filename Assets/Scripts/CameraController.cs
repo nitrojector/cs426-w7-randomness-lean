@@ -45,7 +45,7 @@ public class CameraController : MonoBehaviour
 
     void Start()
     {
-        if (mapManager == null) mapManager = FindObjectOfType<MapManager>();
+        if (mapManager == null) mapManager = FindFirstObjectByType<MapManager>();
         
         targetDistance = mapManager.gridSize * distanceMultiplier;
         
